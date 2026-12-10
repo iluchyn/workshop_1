@@ -1,0 +1,11 @@
+- [Employee data is personal data](2026-10-08-employee-data.md) — GDPR rules for logs, errors, access
+- [CarriedFromPromotionId has two meanings](2026-10-16-carried-from-promotion.md) — clones vs adopted activities
+- [Leavers cleanup deletes adopted activities](2026-10-16-promotion-delete-adopted-activities.md) — only promotion delete; wipes all activities
+- [409 only for duplicates](2026-10-19-duplicate-errors.md) — DuplicateResourceError vs BusinessRuleError
+- [Employee API client cache](2026-10-27-employee-api-client.md) — 60 min cache, 12 h stale fallback
+- [Flow warnings single source](2026-10-27-flow-warnings.md) — always FlowWarnings.Build
+- [English app sends no email](2026-10-28-english-app-emails.md) — events to LeoHR, templates there
+- ["Today" from the browser](2026-10-28-today-in-filters.md) — client local date in server filters
+- [Upgrade EF Core with .NET](2026-10-29-ef-core-upgrade.md) — match majors, avoid Contains breakage
+- [Managers by Employee API id](2026-11-05-managers-by-id.md) — active only, missing manager handling
+- [CI integration tests](2026-11-06-ci-integration-tests.md) — postgres service, deploy gating
