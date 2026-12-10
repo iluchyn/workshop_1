@@ -26,6 +26,7 @@ public class OnboardingFlowsService(
     private const string ResourceName = "Onboarding flow";
     private const string TaskResourceName = OnboardingTaskQueries.TaskResourceName;
     private const int StartDateWindowYears = 1;
+    private const int StartingSoonDays = 7;
     private const string StartDateOutOfRangeMessage = "Start date must be within one year of today.";
 
     private readonly OnboardingFlowData data = new(db, employeeLookup, employeeApi, logger);
@@ -59,6 +60,24 @@ public class OnboardingFlowsService(
         FlowWarningContext warningContext = await data.LoadWarningContext();
         HashSet<int> tasksWithFields = await data.ResolveTaskIdsWithFields([flow]);
         return Result.Ok(OnboardingFlowMapper.MapToDto(flow, names, warningContext, types, tasksWithFields));
+    }
+
+    public async Task<Result<List<StartingSoonFlowDto>>> GetStartingSoon(DateOnly today)
+    {
+        DateOnly last = today.AddDays(StartingSoonDays);
+        var rows = await db.OnboardingFlows
+            .AsNoTracking()
+            .Where(f => f.StartDate >= today && f.StartDate <= last)
+            .OrderBy(f => f.StartDate)
+            .ThenBy(f => f.Id)
+            .Select(f => new { f.Id, f.FullName, f.StartDate, f.ResponsiblePersonId })
+            .ToListAsync();
+
+        Dictionary<string, string> names = await data.ResolveEmployeeNames(rows.Select(r => r.ResponsiblePersonId));
+
+        return Result.Ok(rows
+            .Select(r => new StartingSoonFlowDto(r.Id, r.FullName, r.StartDate, names.GetValueOrDefault(r.ResponsiblePersonId)))
+            .ToList());
     }
 
     public async Task<Result> ChangeResponsible(int id, ChangeResponsibleRequest request)

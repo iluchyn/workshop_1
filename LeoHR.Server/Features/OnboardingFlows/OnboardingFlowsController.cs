@@ -7,6 +7,7 @@ using LeoHR.Server.Shared.Onboarding;
 
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace LeoHR.Server.Features.OnboardingFlows;
 
@@ -20,6 +21,15 @@ public class OnboardingFlowsController(IOnboardingFlowsService service, IOnboard
     {
         List<OnboardingFlowDto> flows = await service.GetAll();
         return Ok(flows);
+    }
+
+    // The server runs in UTC, so HR's local date comes from the client and is required (no silent default).
+    [HttpGet("starting-soon")]
+    [Authorize(Policy = nameof(Policies.OnboardingAdmin))]
+    public async Task<ActionResult<List<StartingSoonFlowDto>>> GetStartingSoon([FromQuery, BindRequired] DateOnly today)
+    {
+        Result<List<StartingSoonFlowDto>> result = await service.GetStartingSoon(today);
+        return result.ToActionResult();
     }
 
     [HttpGet("{id:int}")]
